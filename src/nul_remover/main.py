@@ -6,12 +6,17 @@ from PyQt6.QtWidgets import QApplication
 
 from nul_remover.ui.main_window import MainWindow
 from nul_remover.ui.tray_icon import TrayIcon
+from nul_remover.utils.config import ConfigManager
 
 
 def main() -> int:
     """메인 함수"""
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)  # 트레이로 숨길 때 종료 방지
+
+    # 설정 로드
+    config_manager = ConfigManager()
+    config = config_manager.config
 
     # 메인 윈도우 생성
     main_window = MainWindow()
@@ -20,8 +25,15 @@ def main() -> int:
     tray_icon = TrayIcon(main_window)
     tray_icon.show()
 
-    # 메인 윈도우 표시
-    main_window.show()
+    # 시작 시 트레이로 최소화 옵션
+    if config.start_minimized:
+        main_window.hide()
+    else:
+        main_window.show()
+
+    # 시작 시 스케줄러 자동 실행 옵션
+    if config.auto_run_scheduler:
+        main_window.start_scheduler()
 
     # 앱 실행
     result = app.exec()

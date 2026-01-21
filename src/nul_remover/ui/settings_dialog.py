@@ -86,6 +86,12 @@ class SettingsDialog(QDialog):
         self._auto_start_check = QCheckBox(t("auto_start"))
         general_layout.addRow(self._auto_start_check)
 
+        self._start_minimized_check = QCheckBox(t("start_minimized"))
+        general_layout.addRow(self._start_minimized_check)
+
+        self._auto_run_scheduler_check = QCheckBox(t("auto_run_scheduler"))
+        general_layout.addRow(self._auto_run_scheduler_check)
+
         self._notification_check = QCheckBox(t("show_notification"))
         general_layout.addRow(self._notification_check)
 
@@ -136,6 +142,8 @@ class SettingsDialog(QDialog):
 
         self._interval_spin.setValue(config.interval_minutes)
         self._auto_start_check.setChecked(is_registered())
+        self._start_minimized_check.setChecked(config.start_minimized)
+        self._auto_run_scheduler_check.setChecked(config.auto_run_scheduler)
         self._notification_check.setChecked(config.show_notification)
         self._log_path_edit.setText(config.log_path)
 
@@ -196,6 +204,8 @@ class SettingsDialog(QDialog):
             exclude_folders=exclude_folders,
             interval_minutes=self._interval_spin.value(),
             auto_start=self._auto_start_check.isChecked(),
+            start_minimized=self._start_minimized_check.isChecked(),
+            auto_run_scheduler=self._auto_run_scheduler_check.isChecked(),
             show_notification=self._notification_check.isChecked(),
             log_path=log_path,
             language=selected_language,

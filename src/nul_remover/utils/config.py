@@ -19,6 +19,8 @@ class Config:
     exclude_folders: list[str] = field(default_factory=list)
     interval_minutes: int = 5
     auto_start: bool = False
+    start_minimized: bool = False  # 시작 시 트레이로 최소화
+    auto_run_scheduler: bool = False  # 시작 시 스케줄러 자동 시작
     show_notification: bool = True
     log_path: str = field(default_factory=_default_log_path)
     language: str = "en"  # 기본값: 영어
@@ -35,6 +37,8 @@ class Config:
             exclude_folders=data.get("exclude_folders", []),
             interval_minutes=data.get("interval_minutes", 5),
             auto_start=data.get("auto_start", False),
+            start_minimized=data.get("start_minimized", False),
+            auto_run_scheduler=data.get("auto_run_scheduler", False),
             show_notification=data.get("show_notification", True),
             log_path=data.get("log_path", _default_log_path()),
             language=data.get("language", "en"),
@@ -90,6 +94,8 @@ class ConfigManager:
             "exclude_folders": list,
             "interval_minutes": int,
             "auto_start": bool,
+            "start_minimized": bool,
+            "auto_run_scheduler": bool,
             "show_notification": bool,
             "log_path": str,
             "language": str,
