@@ -35,12 +35,16 @@ class NulScanner:
 
         try:
             for item in folder.rglob("*"):
-                if item.is_file() and self._is_nul_file(item):
-                    if not self._is_excluded(item):
-                        nul_files.append(item)
-        except PermissionError:
-            pass
-        except OSError:
+                # 개별 항목 처리 시 예외 발생해도 다른 파일은 계속 탐지
+                try:
+                    if item.is_file() and self._is_nul_file(item):
+                        if not self._is_excluded(item):
+                            nul_files.append(item)
+                except (PermissionError, OSError):
+                    # 개별 파일 접근 실패는 무시하고 계속 진행
+                    continue
+        except (PermissionError, OSError):
+            # rglob 자체 실패 시 현재까지 찾은 파일 반환
             pass
 
         return nul_files

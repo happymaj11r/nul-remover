@@ -101,7 +101,12 @@ class ScanScheduler(QObject):
 
     def run_now(self) -> None:
         """즉시 스캔 실행 (비동기)"""
+        # 이미 스캔 중이면 무시
         if self._scanning:
+            return
+
+        # 이전 worker가 아직 실행 중이면 무시 (race condition 방지)
+        if self._worker is not None and self._worker.isRunning():
             return
 
         self._scanning = True
@@ -126,10 +131,15 @@ class ScanScheduler(QObject):
 
     def _on_worker_finished(self) -> None:
         """워커 종료 핸들러"""
-        self._scanning = False
         if self._worker:
+            # 시그널 연결 해제 (중복 호출 방지)
+            self._worker.file_deleted.disconnect()
+            self._worker.file_delete_failed.disconnect()
+            self._worker.scan_completed.disconnect()
+            self._worker.finished.disconnect()
             self._worker.deleteLater()
             self._worker = None
+        self._scanning = False
 
     def _on_timeout(self) -> None:
         """타이머 타임아웃 핸들러"""
