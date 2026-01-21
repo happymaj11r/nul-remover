@@ -23,7 +23,13 @@ def main() -> int:
     # 메인 윈도우 표시
     main_window.show()
 
-    return app.exec()
+    # 앱 실행
+    result = app.exec()
+
+    # 리소스 정리
+    main_window.cleanup()
+
+    return result
 
 
 if __name__ == "__main__":

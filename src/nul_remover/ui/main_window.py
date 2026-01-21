@@ -200,3 +200,8 @@ class MainWindow(QMainWindow):
     def is_scheduler_running(self) -> bool:
         """스케줄러 실행 상태 (public)"""
         return self._scheduler.is_running
+
+    def cleanup(self) -> None:
+        """리소스 정리 (앱 종료 시 호출)"""
+        self._scheduler.stop()
+        self._logger.cleanup()

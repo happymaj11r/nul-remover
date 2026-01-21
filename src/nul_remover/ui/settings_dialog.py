@@ -14,7 +14,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
 )
 
-from nul_remover.utils.config import Config, ConfigManager
+from nul_remover.utils.config import Config, ConfigManager, _default_log_path
 from nul_remover.utils.startup import is_registered, set_auto_start
 
 
@@ -165,13 +165,18 @@ class SettingsDialog(QDialog):
             self._exclude_list.item(i).text() for i in range(self._exclude_list.count())
         ]
 
+        # 로그 경로 검증: 빈 문자열이면 기본값 사용
+        log_path = self._log_path_edit.text().strip()
+        if not log_path:
+            log_path = _default_log_path()
+
         config = Config(
             watch_folders=watch_folders,
             exclude_folders=exclude_folders,
             interval_minutes=self._interval_spin.value(),
             auto_start=self._auto_start_check.isChecked(),
             show_notification=self._notification_check.isChecked(),
-            log_path=self._log_path_edit.text(),
+            log_path=log_path,
         )
 
         self._config_manager.save(config)
