@@ -4,6 +4,10 @@
 
 A Windows utility that automatically detects and removes NUL files.
 
+## Why this tool?
+
+When using [Claude Code](https://docs.anthropic.com/en/docs/claude-code) (Anthropic's CLI coding assistant) on Windows, NUL files are sometimes accidentally created in project directories. These files can interfere with git operations and other development tools. This utility was created to automatically detect and clean up these problematic files.
+
 ## What is a NUL file?
 
 On Windows, `NUL` is a reserved device name (like `CON`, `PRN`, `AUX`). Sometimes, due to bugs or improper file operations, files named "nul" are created in directories. These files can cause issues with certain applications and are difficult to delete through normal means.
