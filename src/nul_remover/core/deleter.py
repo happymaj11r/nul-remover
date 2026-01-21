@@ -18,7 +18,7 @@ class NulDeleter:
     """NUL 파일 삭제 클래스"""
 
     def _get_extended_path(self, path: Path) -> str:
-        """Windows 예약 장치 삭제를 위한 확장 경로 반환 (\\?\ 접두사)"""
+        r"""Windows 예약 장치 삭제를 위한 확장 경로 반환 (\\?\ 접두사)"""
         abs_path = str(path.resolve())
         if not abs_path.startswith("\\\\?\\"):
             return f"\\\\?\\{abs_path}"
