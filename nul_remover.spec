@@ -1,4 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
+import os
+SPEC_DIR = os.path.dirname(os.path.abspath(SPEC))
 
 block_cipher = None
 
@@ -42,5 +44,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon='assets/icon.ico',
+    icon=os.path.join(SPEC_DIR, 'assets', 'icon.ico'),
 )
