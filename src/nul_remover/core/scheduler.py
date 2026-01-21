@@ -105,9 +105,12 @@ class ScanScheduler(QObject):
         if self._scanning:
             return
 
-        # 이전 worker가 아직 실행 중이면 무시 (race condition 방지)
-        if self._worker is not None and self._worker.isRunning():
-            return
+        # 이전 worker가 존재하면 상태 확인 (race condition 방지)
+        # isRunning: 아직 실행 중
+        # isFinished but _worker not None: finished 시그널 처리 대기 중
+        if self._worker is not None:
+            if self._worker.isRunning() or self._worker.isFinished():
+                return
 
         self._scanning = True
         self.scan_started.emit()

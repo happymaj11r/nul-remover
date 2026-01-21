@@ -90,4 +90,6 @@ class TrayIcon(QSystemTrayIcon):
 
     def _on_quit(self) -> None:
         """종료"""
+        # 리소스 정리 후 종료
+        self._main_window.cleanup()
         QApplication.quit()

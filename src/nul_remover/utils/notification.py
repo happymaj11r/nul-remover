@@ -1,9 +1,12 @@
 """토스트 알림 모듈"""
 
+import logging
+
 from plyer import notification
 
 
 APP_NAME = "NUL Remover"
+_logger = logging.getLogger("nul_remover")
 
 
 def show_notification(title: str, message: str, timeout: int = 5) -> None:
@@ -15,8 +18,9 @@ def show_notification(title: str, message: str, timeout: int = 5) -> None:
             app_name=APP_NAME,
             timeout=timeout,
         )
-    except Exception:
-        pass
+    except Exception as e:
+        # 알림 실패는 치명적이지 않으므로 로그만 남기고 계속 진행
+        _logger.debug(f"알림 표시 실패: {e}")
 
 
 def notify_scan_complete(found: int, deleted: int) -> None:
