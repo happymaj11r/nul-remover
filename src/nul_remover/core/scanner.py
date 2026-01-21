@@ -46,7 +46,9 @@ class NulScanner:
             for item in folder.rglob("*"):
                 # 개별 항목 처리 시 예외 발생해도 다른 파일은 계속 탐지
                 try:
-                    if item.is_file() and self._is_nul_file(item):
+                    # Windows NUL은 예약 장치라 is_file()이 False 반환
+                    # 따라서 디렉토리가 아니면서 nul 이름인 항목을 탐지
+                    if not item.is_dir() and self._is_nul_file(item):
                         if not self._is_excluded(item):
                             nul_files.append(item)
                 except (PermissionError, OSError):
