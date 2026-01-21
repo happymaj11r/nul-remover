@@ -6,6 +6,11 @@ from pathlib import Path
 from typing import Optional
 
 
+def _default_log_path() -> str:
+    """기본 로그 경로 반환"""
+    return str(Path.home() / ".nul_remover" / "logs" / "nul_remover.log")
+
+
 @dataclass
 class Config:
     """앱 설정"""
@@ -15,7 +20,7 @@ class Config:
     interval_minutes: int = 5
     auto_start: bool = False
     show_notification: bool = True
-    log_path: str = "logs/nul_remover.log"
+    log_path: str = field(default_factory=_default_log_path)
 
     def to_dict(self) -> dict:
         """설정을 딕셔너리로 변환"""
@@ -30,7 +35,7 @@ class Config:
             interval_minutes=data.get("interval_minutes", 5),
             auto_start=data.get("auto_start", False),
             show_notification=data.get("show_notification", True),
-            log_path=data.get("log_path", "logs/nul_remover.log"),
+            log_path=data.get("log_path", _default_log_path()),
         )
 
 

@@ -25,6 +25,10 @@ class NulDeleter:
         if path.name.lower() != "nul":
             return DeleteResult(path=path, success=False, error="NUL 파일이 아님")
 
+        # 심볼릭 링크 검사 (보안: 다른 파일 삭제 방지)
+        if path.is_symlink():
+            return DeleteResult(path=path, success=False, error="심볼릭 링크 삭제 불가")
+
         # 파일인지 확인 (디렉토리 삭제 방지)
         if not path.is_file():
             return DeleteResult(path=path, success=False, error="파일이 아님")

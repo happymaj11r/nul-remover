@@ -15,19 +15,24 @@ class AppLogger:
         self.logger = logging.getLogger("nul_remover")
         self.logger.setLevel(logging.INFO)
 
-        if not self.logger.handlers:
-            handler = RotatingFileHandler(
-                self.log_path,
-                maxBytes=5 * 1024 * 1024,  # 5MB
-                backupCount=5,
-                encoding="utf-8",
-            )
-            formatter = logging.Formatter(
-                "%(asctime)s - %(levelname)s - %(message)s",
-                datefmt="%Y-%m-%d %H:%M:%S",
-            )
-            handler.setFormatter(formatter)
-            self.logger.addHandler(handler)
+        # 기존 핸들러 모두 제거 (설정 변경 시 핸들러 교체를 위해)
+        for handler in self.logger.handlers[:]:
+            handler.close()
+            self.logger.removeHandler(handler)
+
+        # 새 핸들러 추가
+        handler = RotatingFileHandler(
+            self.log_path,
+            maxBytes=5 * 1024 * 1024,  # 5MB
+            backupCount=5,
+            encoding="utf-8",
+        )
+        formatter = logging.Formatter(
+            "%(asctime)s - %(levelname)s - %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S",
+        )
+        handler.setFormatter(formatter)
+        self.logger.addHandler(handler)
 
     def log_deleted(self, path: Path) -> None:
         """삭제된 파일 기록"""
