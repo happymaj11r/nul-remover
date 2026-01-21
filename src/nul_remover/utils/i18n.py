@@ -129,7 +129,11 @@ def t(key: str, **kwargs) -> str:
     translations = _TRANSLATIONS.get(_current_language, _TRANSLATIONS["en"])
     text = translations.get(key, key)
     if kwargs:
-        text = text.format(**kwargs)
+        try:
+            text = text.format(**kwargs)
+        except KeyError:
+            # 포맷 키가 누락된 경우 원본 텍스트 반환
+            pass
     return text
 
 
