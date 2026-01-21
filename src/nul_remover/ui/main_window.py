@@ -109,7 +109,8 @@ class MainWindow(QMainWindow):
             config.exclude_folders,
             config.interval_minutes,
         )
-        self._logger = AppLogger(config.log_path)
+        # 새 인스턴스 생성 대신 기존 로거의 경로만 업데이트
+        self._logger.update_log_path(config.log_path)
 
     def _on_start(self) -> None:
         """시작 버튼 클릭"""

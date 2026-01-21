@@ -12,14 +12,23 @@ class NulScanner:
         exclude_folders: list[str] | None = None,
     ):
         self.watch_folders = [Path(f) for f in watch_folders]
-        self.exclude_folders = set(exclude_folders or [])
+        # 제외 폴더를 Path 객체로 변환하여 저장
+        self.exclude_folders = [Path(f) for f in (exclude_folders or [])]
 
     def _is_excluded(self, path: Path) -> bool:
-        """경로가 제외 폴더에 포함되는지 확인"""
-        path_str = str(path).lower()
-        for exclude in self.exclude_folders:
-            if exclude.lower() in path_str:
-                return True
+        """경로가 제외 폴더에 포함되는지 확인 (경로 기반 비교)"""
+        try:
+            resolved_path = path.resolve()
+            for exclude_folder in self.exclude_folders:
+                try:
+                    resolved_exclude = exclude_folder.resolve()
+                    # 파일이 제외 폴더 내부에 있는지 확인
+                    if resolved_path.is_relative_to(resolved_exclude):
+                        return True
+                except (OSError, ValueError):
+                    continue
+        except (OSError, ValueError):
+            pass
         return False
 
     def _is_nul_file(self, path: Path) -> bool:

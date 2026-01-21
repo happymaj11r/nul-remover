@@ -79,9 +79,38 @@ class ConfigManager:
             json.dump(self._config.to_dict(), f, indent=2, ensure_ascii=False)
 
     def update(self, **kwargs) -> None:
-        """설정 업데이트"""
+        """설정 업데이트 (타입 검증 포함)"""
         config = self.config
+
+        # 설정 필드별 예상 타입
+        field_types = {
+            "watch_folders": list,
+            "exclude_folders": list,
+            "interval_minutes": int,
+            "auto_start": bool,
+            "show_notification": bool,
+            "log_path": str,
+        }
+
         for key, value in kwargs.items():
-            if hasattr(config, key):
-                setattr(config, key, value)
+            if not hasattr(config, key):
+                continue
+
+            expected_type = field_types.get(key)
+            if expected_type is None:
+                continue
+
+            # 타입 검증
+            if not isinstance(value, expected_type):
+                raise TypeError(
+                    f"설정 '{key}'의 타입이 올바르지 않습니다. "
+                    f"예상: {expected_type.__name__}, 실제: {type(value).__name__}"
+                )
+
+            # 추가 검증: interval_minutes는 양수여야 함
+            if key == "interval_minutes" and value <= 0:
+                raise ValueError("interval_minutes는 1 이상이어야 합니다.")
+
+            setattr(config, key, value)
+
         self.save()

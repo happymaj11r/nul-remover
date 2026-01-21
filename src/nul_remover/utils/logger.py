@@ -61,3 +61,39 @@ class AppLogger:
             return lines[-count:]
         except OSError:
             return []
+
+    def update_log_path(self, new_log_path: str | Path) -> None:
+        """로그 경로 변경 (기존 핸들러 정리 후 새 핸들러 설정)"""
+        new_path = Path(new_log_path)
+
+        # 경로가 동일하면 아무것도 하지 않음
+        if new_path == self.log_path:
+            return
+
+        self.log_path = new_path
+        self.log_path.parent.mkdir(parents=True, exist_ok=True)
+
+        # 기존 핸들러 모두 정리
+        for handler in self.logger.handlers[:]:
+            handler.close()
+            self.logger.removeHandler(handler)
+
+        # 새 핸들러 추가
+        handler = RotatingFileHandler(
+            self.log_path,
+            maxBytes=5 * 1024 * 1024,  # 5MB
+            backupCount=5,
+            encoding="utf-8",
+        )
+        formatter = logging.Formatter(
+            "%(asctime)s - %(levelname)s - %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S",
+        )
+        handler.setFormatter(formatter)
+        self.logger.addHandler(handler)
+
+    def cleanup(self) -> None:
+        """로거 핸들러 정리"""
+        for handler in self.logger.handlers[:]:
+            handler.close()
+            self.logger.removeHandler(handler)
