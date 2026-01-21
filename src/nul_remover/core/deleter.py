@@ -1,5 +1,6 @@
 """파일 삭제 로직"""
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -15,6 +16,13 @@ class DeleteResult:
 
 class NulDeleter:
     """NUL 파일 삭제 클래스"""
+
+    def _get_extended_path(self, path: Path) -> str:
+        """Windows 예약 장치 삭제를 위한 확장 경로 반환 (\\?\ 접두사)"""
+        abs_path = str(path.resolve())
+        if not abs_path.startswith("\\\\?\\"):
+            return f"\\\\?\\{abs_path}"
+        return abs_path
 
     def delete_file(self, path: Path) -> DeleteResult:
         """단일 파일 삭제"""
@@ -35,7 +43,9 @@ class NulDeleter:
             return DeleteResult(path=path, success=False, error="디렉토리는 삭제 불가")
 
         try:
-            path.unlink()
+            # Windows 예약 장치 파일은 \\?\ 접두사 경로로 삭제
+            extended_path = self._get_extended_path(path)
+            os.remove(extended_path)
             return DeleteResult(path=path, success=True)
         except PermissionError:
             return DeleteResult(path=path, success=False, error="권한 없음")
