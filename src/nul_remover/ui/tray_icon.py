@@ -1,6 +1,7 @@
 """시스템 트레이 아이콘"""
 
-from PyQt6.QtGui import QAction, QIcon
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
 from PyQt6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 from nul_remover.ui.main_window import MainWindow
@@ -16,10 +17,26 @@ class TrayIcon(QSystemTrayIcon):
         self._init_ui()
         self._connect_signals()
 
+    def _create_default_icon(self) -> QIcon:
+        """기본 트레이 아이콘 생성"""
+        pixmap = QPixmap(32, 32)
+        pixmap.fill(Qt.GlobalColor.transparent)
+
+        painter = QPainter(pixmap)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setBrush(QColor("#4a90d9"))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.drawEllipse(2, 2, 28, 28)
+        painter.setPen(QColor("white"))
+        painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter, "N")
+        painter.end()
+
+        return QIcon(pixmap)
+
     def _init_ui(self) -> None:
         """UI 초기화"""
         # 기본 아이콘 설정
-        self.setIcon(QIcon.fromTheme("application-x-executable"))
+        self.setIcon(self._create_default_icon())
         self.setToolTip("NUL Remover")
 
         # 컨텍스트 메뉴
