@@ -4,8 +4,9 @@ import logging
 
 from plyer import notification
 
+from nul_remover.utils.i18n import t
 
-APP_NAME = "NUL Remover"
+
 _logger = logging.getLogger("nul_remover")
 
 
@@ -15,7 +16,7 @@ def show_notification(title: str, message: str, timeout: int = 5) -> None:
         notification.notify(
             title=title,
             message=message,
-            app_name=APP_NAME,
+            app_name=t("app_title"),
             timeout=timeout,
         )
     except Exception as e:
@@ -27,14 +28,14 @@ def notify_scan_complete(found: int, deleted: int) -> None:
     """스캔 완료 알림"""
     if deleted > 0:
         show_notification(
-            title="NUL 파일 삭제 완료",
-            message=f"발견: {found}개, 삭제: {deleted}개",
+            title=t("notification_title"),
+            message=t("notification_message", found=found, deleted=deleted),
         )
 
 
 def notify_error(message: str) -> None:
     """오류 알림"""
     show_notification(
-        title="NUL Remover 오류",
+        title=t("notification_title"),
         message=message,
     )

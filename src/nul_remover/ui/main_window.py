@@ -16,6 +16,7 @@ from PyQt6.QtWidgets import (
 from nul_remover.core.scheduler import ScanScheduler
 from nul_remover.ui.settings_dialog import SettingsDialog
 from nul_remover.utils.config import ConfigManager
+from nul_remover.utils.i18n import on_language_change, remove_language_change_callback, set_language, t
 from nul_remover.utils.logger import AppLogger
 from nul_remover.utils.notification import notify_scan_complete
 
@@ -33,13 +34,19 @@ class MainWindow(QMainWindow):
         self._total_deleted = 0
         self._last_scan_time: datetime | None = None
 
+        # 언어 설정 적용
+        set_language(self._config_manager.config.language)
+
         self._init_ui()
         self._connect_signals()
         self._apply_config()
 
+        # 언어 변경 콜백 등록
+        on_language_change(self._update_texts)
+
     def _init_ui(self) -> None:
         """UI 초기화"""
-        self.setWindowTitle("NUL Remover")
+        self.setWindowTitle(t("app_title"))
         self.setMinimumSize(500, 400)
 
         central_widget = QWidget()
@@ -51,27 +58,28 @@ class MainWindow(QMainWindow):
 
         # 상태 영역
         status_layout = QHBoxLayout()
-        self._status_label = QLabel("중지됨")
+        self._status_label = QLabel(t("stopped"))
         self._status_label.setStyleSheet("font-weight: bold; font-size: 14px;")
-        status_layout.addWidget(QLabel("상태:"))
+        self._status_prefix_label = QLabel(t("status"))
+        status_layout.addWidget(self._status_prefix_label)
         status_layout.addWidget(self._status_label)
         status_layout.addStretch()
         layout.addLayout(status_layout)
 
         # 통계 영역
         stats_layout = QVBoxLayout()
-        self._last_scan_label = QLabel("마지막 검사: -")
-        self._deleted_count_label = QLabel("총 삭제된 파일: 0개")
+        self._last_scan_label = QLabel(t("last_scan_none"))
+        self._deleted_count_label = QLabel(t("total_deleted", count=0))
         stats_layout.addWidget(self._last_scan_label)
         stats_layout.addWidget(self._deleted_count_label)
         layout.addLayout(stats_layout)
 
         # 버튼 영역
         button_layout = QHBoxLayout()
-        self._start_btn = QPushButton("시작")
-        self._stop_btn = QPushButton("중지")
-        self._scan_now_btn = QPushButton("즉시 검사")
-        self._settings_btn = QPushButton("설정")
+        self._start_btn = QPushButton(t("start"))
+        self._stop_btn = QPushButton(t("stop"))
+        self._scan_now_btn = QPushButton(t("scan_now"))
+        self._settings_btn = QPushButton(t("settings"))
 
         self._stop_btn.setEnabled(False)
 
@@ -83,11 +91,35 @@ class MainWindow(QMainWindow):
         layout.addLayout(button_layout)
 
         # 로그 뷰어
-        layout.addWidget(QLabel("로그:"))
+        self._log_label = QLabel(t("log"))
+        layout.addWidget(self._log_label)
         self._log_view = QTextEdit()
         self._log_view.setReadOnly(True)
         self._log_view.setStyleSheet("font-family: Consolas, monospace;")
         layout.addWidget(self._log_view)
+
+    def _update_texts(self) -> None:
+        """언어 변경 시 텍스트 업데이트"""
+        self.setWindowTitle(t("app_title"))
+        self._status_prefix_label.setText(t("status"))
+        if self._scheduler.is_running:
+            self._status_label.setText(t("running"))
+        else:
+            self._status_label.setText(t("stopped"))
+
+        if self._last_scan_time:
+            self._last_scan_label.setText(
+                f"{t('last_scan')} {self._last_scan_time.strftime('%Y-%m-%d %H:%M:%S')}"
+            )
+        else:
+            self._last_scan_label.setText(t("last_scan_none"))
+
+        self._deleted_count_label.setText(t("total_deleted", count=self._total_deleted))
+        self._start_btn.setText(t("start"))
+        self._stop_btn.setText(t("stop"))
+        self._scan_now_btn.setText(t("scan_now"))
+        self._settings_btn.setText(t("settings"))
+        self._log_label.setText(t("log"))
 
     def _connect_signals(self) -> None:
         """시그널 연결"""
@@ -111,11 +143,13 @@ class MainWindow(QMainWindow):
         )
         # 새 인스턴스 생성 대신 기존 로거의 경로만 업데이트
         self._logger.update_log_path(config.log_path)
+        # 언어 설정 적용
+        set_language(config.language)
 
     def _on_start(self) -> None:
         """시작 버튼 클릭"""
         self._scheduler.start()
-        self._status_label.setText("실행 중")
+        self._status_label.setText(t("running"))
         self._status_label.setStyleSheet(
             "font-weight: bold; font-size: 14px; color: green;"
         )
@@ -125,7 +159,7 @@ class MainWindow(QMainWindow):
     def _on_stop(self) -> None:
         """중지 버튼 클릭"""
         self._scheduler.stop()
-        self._status_label.setText("중지됨")
+        self._status_label.setText(t("stopped"))
         self._status_label.setStyleSheet(
             "font-weight: bold; font-size: 14px; color: red;"
         )
@@ -145,7 +179,7 @@ class MainWindow(QMainWindow):
     def _on_scan_started(self) -> None:
         """스캔 시작됨"""
         self._logger.log_scan_start()
-        self._append_log("스캔 시작...")
+        self._append_log(t("scan_started"))
 
     def _on_scan_completed(self, found: int, deleted: int) -> None:
         """스캔 완료됨"""
@@ -153,12 +187,12 @@ class MainWindow(QMainWindow):
         self._total_deleted += deleted
 
         self._last_scan_label.setText(
-            f"마지막 검사: {self._last_scan_time.strftime('%Y-%m-%d %H:%M:%S')}"
+            f"{t('last_scan')} {self._last_scan_time.strftime('%Y-%m-%d %H:%M:%S')}"
         )
-        self._deleted_count_label.setText(f"총 삭제된 파일: {self._total_deleted}개")
+        self._deleted_count_label.setText(t("total_deleted", count=self._total_deleted))
 
         self._logger.log_scan_complete(found, deleted)
-        self._append_log(f"스캔 완료 - 발견: {found}개, 삭제: {deleted}개")
+        self._append_log(t("scan_completed", found=found, deleted=deleted))
 
         if self._config_manager.config.show_notification:
             notify_scan_complete(found, deleted)
@@ -166,12 +200,12 @@ class MainWindow(QMainWindow):
     def _on_file_deleted(self, path: Path) -> None:
         """파일 삭제됨"""
         self._logger.log_deleted(path)
-        self._append_log(f"삭제됨: {path}")
+        self._append_log(t("deleted", path=path))
 
     def _on_file_delete_failed(self, path: Path, error: str) -> None:
         """파일 삭제 실패"""
         self._logger.log_error(path, error)
-        self._append_log(f"삭제 실패: {path} - {error}")
+        self._append_log(t("delete_failed", path=path, error=error))
 
     def _append_log(self, message: str) -> None:
         """로그 추가"""
@@ -203,5 +237,6 @@ class MainWindow(QMainWindow):
 
     def cleanup(self) -> None:
         """리소스 정리 (앱 종료 시 호출)"""
+        remove_language_change_callback(self._update_texts)
         self._scheduler.stop()
         self._logger.cleanup()

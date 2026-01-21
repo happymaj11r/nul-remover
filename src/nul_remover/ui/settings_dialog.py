@@ -2,6 +2,7 @@
 
 from PyQt6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QDialog,
     QFileDialog,
     QFormLayout,
@@ -15,6 +16,7 @@ from PyQt6.QtWidgets import (
 )
 
 from nul_remover.utils.config import Config, ConfigManager, _default_log_path
+from nul_remover.utils.i18n import SUPPORTED_LANGUAGES, get_language, t
 from nul_remover.utils.startup import is_registered, set_auto_start
 
 
@@ -30,69 +32,78 @@ class SettingsDialog(QDialog):
 
     def _init_ui(self) -> None:
         """UI 초기화"""
-        self.setWindowTitle("설정")
-        self.setMinimumSize(450, 500)
+        self.setWindowTitle(t("settings_title"))
+        self.setMinimumSize(450, 550)
 
         layout = QVBoxLayout(self)
         layout.setSpacing(15)
 
         # 감시 폴더 그룹
-        watch_group = QGroupBox("감시 폴더")
-        watch_layout = QVBoxLayout(watch_group)
+        self._watch_group = QGroupBox(t("watch_folders"))
+        watch_layout = QVBoxLayout(self._watch_group)
         self._watch_list = QListWidget()
         watch_layout.addWidget(self._watch_list)
         watch_btn_layout = QHBoxLayout()
-        self._add_watch_btn = QPushButton("추가")
-        self._remove_watch_btn = QPushButton("삭제")
+        self._add_watch_btn = QPushButton(t("add"))
+        self._remove_watch_btn = QPushButton(t("remove"))
         watch_btn_layout.addWidget(self._add_watch_btn)
         watch_btn_layout.addWidget(self._remove_watch_btn)
         watch_btn_layout.addStretch()
         watch_layout.addLayout(watch_btn_layout)
-        layout.addWidget(watch_group)
+        layout.addWidget(self._watch_group)
 
         # 제외 폴더 그룹
-        exclude_group = QGroupBox("제외 폴더")
-        exclude_layout = QVBoxLayout(exclude_group)
+        self._exclude_group = QGroupBox(t("exclude_folders"))
+        exclude_layout = QVBoxLayout(self._exclude_group)
         self._exclude_list = QListWidget()
         exclude_layout.addWidget(self._exclude_list)
         exclude_btn_layout = QHBoxLayout()
-        self._add_exclude_btn = QPushButton("추가")
-        self._remove_exclude_btn = QPushButton("삭제")
+        self._add_exclude_btn = QPushButton(t("add"))
+        self._remove_exclude_btn = QPushButton(t("remove"))
         exclude_btn_layout.addWidget(self._add_exclude_btn)
         exclude_btn_layout.addWidget(self._remove_exclude_btn)
         exclude_btn_layout.addStretch()
         exclude_layout.addLayout(exclude_btn_layout)
-        layout.addWidget(exclude_group)
+        layout.addWidget(self._exclude_group)
 
         # 일반 설정
-        general_group = QGroupBox("일반 설정")
-        general_layout = QFormLayout(general_group)
+        self._general_group = QGroupBox(t("general_settings"))
+        general_layout = QFormLayout(self._general_group)
+
+        # 언어 선택
+        self._language_combo = QComboBox()
+        for lang_code, lang_name in SUPPORTED_LANGUAGES.items():
+            self._language_combo.addItem(lang_name, lang_code)
+        self._language_label_text = t("language")
+        general_layout.addRow(self._language_label_text, self._language_combo)
 
         self._interval_spin = QSpinBox()
         self._interval_spin.setRange(1, 1440)
-        self._interval_spin.setSuffix(" 분")
-        general_layout.addRow("검사 주기:", self._interval_spin)
+        self._interval_spin.setSuffix(t("minutes"))
+        self._interval_label_text = t("scan_interval")
+        general_layout.addRow(self._interval_label_text, self._interval_spin)
 
-        self._auto_start_check = QCheckBox("Windows 시작 시 자동 실행")
+        self._auto_start_check = QCheckBox(t("auto_start"))
         general_layout.addRow(self._auto_start_check)
 
-        self._notification_check = QCheckBox("토스트 알림 표시")
+        self._notification_check = QCheckBox(t("show_notification"))
         general_layout.addRow(self._notification_check)
 
         log_layout = QHBoxLayout()
         self._log_path_edit = QLineEdit()
-        self._log_path_btn = QPushButton("찾아보기")
+        self._log_path_btn = QPushButton(t("browse"))
         log_layout.addWidget(self._log_path_edit)
         log_layout.addWidget(self._log_path_btn)
-        general_layout.addRow("로그 파일:", log_layout)
+        self._log_label_text = t("log_file")
+        general_layout.addRow(self._log_label_text, log_layout)
 
-        layout.addWidget(general_group)
+        layout.addWidget(self._general_group)
 
         # 버튼
         btn_layout = QHBoxLayout()
         btn_layout.addStretch()
-        self._ok_btn = QPushButton("확인")
-        self._cancel_btn = QPushButton("취소")
+        self._ok_btn = QPushButton(t("ok"))
+        self._cancel_btn = QPushButton(t("cancel"))
         btn_layout.addWidget(self._ok_btn)
         btn_layout.addWidget(self._cancel_btn)
         layout.addLayout(btn_layout)
@@ -116,6 +127,13 @@ class SettingsDialog(QDialog):
         self._exclude_list.clear()
         self._exclude_list.addItems(config.exclude_folders)
 
+        # 언어 설정
+        current_lang = get_language()
+        for i in range(self._language_combo.count()):
+            if self._language_combo.itemData(i) == current_lang:
+                self._language_combo.setCurrentIndex(i)
+                break
+
         self._interval_spin.setValue(config.interval_minutes)
         self._auto_start_check.setChecked(is_registered())
         self._notification_check.setChecked(config.show_notification)
@@ -123,7 +141,7 @@ class SettingsDialog(QDialog):
 
     def _add_watch_folder(self) -> None:
         """감시 폴더 추가"""
-        folder = QFileDialog.getExistingDirectory(self, "감시 폴더 선택")
+        folder = QFileDialog.getExistingDirectory(self, t("select_watch_folder"))
         if folder:
             self._watch_list.addItem(folder)
 
@@ -135,7 +153,7 @@ class SettingsDialog(QDialog):
 
     def _add_exclude_folder(self) -> None:
         """제외 폴더 추가"""
-        folder = QFileDialog.getExistingDirectory(self, "제외 폴더 선택")
+        folder = QFileDialog.getExistingDirectory(self, t("select_exclude_folder"))
         if folder:
             self._exclude_list.addItem(folder)
 
@@ -149,9 +167,9 @@ class SettingsDialog(QDialog):
         """로그 파일 경로 선택"""
         path, _ = QFileDialog.getSaveFileName(
             self,
-            "로그 파일 경로",
+            t("select_log_path"),
             self._log_path_edit.text(),
-            "로그 파일 (*.log)",
+            t("log_file_filter"),
         )
         if path:
             self._log_path_edit.setText(path)
@@ -170,6 +188,9 @@ class SettingsDialog(QDialog):
         if not log_path:
             log_path = _default_log_path()
 
+        # 선택된 언어
+        selected_language = self._language_combo.currentData()
+
         config = Config(
             watch_folders=watch_folders,
             exclude_folders=exclude_folders,
@@ -177,6 +198,7 @@ class SettingsDialog(QDialog):
             auto_start=self._auto_start_check.isChecked(),
             show_notification=self._notification_check.isChecked(),
             log_path=log_path,
+            language=selected_language,
         )
 
         self._config_manager.save(config)

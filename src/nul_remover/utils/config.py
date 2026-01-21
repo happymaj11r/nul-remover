@@ -21,6 +21,7 @@ class Config:
     auto_start: bool = False
     show_notification: bool = True
     log_path: str = field(default_factory=_default_log_path)
+    language: str = "en"  # 기본값: 영어
 
     def to_dict(self) -> dict:
         """설정을 딕셔너리로 변환"""
@@ -36,6 +37,7 @@ class Config:
             auto_start=data.get("auto_start", False),
             show_notification=data.get("show_notification", True),
             log_path=data.get("log_path", _default_log_path()),
+            language=data.get("language", "en"),
         )
 
 
@@ -90,6 +92,7 @@ class ConfigManager:
             "auto_start": bool,
             "show_notification": bool,
             "log_path": str,
+            "language": str,
         }
 
         for key, value in kwargs.items():

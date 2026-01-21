@@ -5,6 +5,7 @@ from PyQt6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
 from PyQt6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 from nul_remover.ui.main_window import MainWindow
+from nul_remover.utils.i18n import on_language_change, remove_language_change_callback, t
 
 
 class TrayIcon(QSystemTrayIcon):
@@ -16,6 +17,9 @@ class TrayIcon(QSystemTrayIcon):
 
         self._init_ui()
         self._connect_signals()
+
+        # 언어 변경 콜백 등록
+        on_language_change(self._update_texts)
 
     def _create_default_icon(self) -> QIcon:
         """기본 트레이 아이콘 생성"""
@@ -37,34 +41,43 @@ class TrayIcon(QSystemTrayIcon):
         """UI 초기화"""
         # 기본 아이콘 설정
         self.setIcon(self._create_default_icon())
-        self.setToolTip("NUL Remover")
+        self.setToolTip(t("app_title"))
 
         # 컨텍스트 메뉴
-        menu = QMenu()
+        self._menu = QMenu()
 
-        self._show_action = QAction("열기", self)
-        menu.addAction(self._show_action)
+        self._show_action = QAction(t("open"), self)
+        self._menu.addAction(self._show_action)
 
-        menu.addSeparator()
+        self._menu.addSeparator()
 
-        self._start_action = QAction("시작", self)
-        menu.addAction(self._start_action)
+        self._start_action = QAction(t("start"), self)
+        self._menu.addAction(self._start_action)
 
-        self._stop_action = QAction("중지", self)
+        self._stop_action = QAction(t("stop"), self)
         self._stop_action.setEnabled(False)
-        menu.addAction(self._stop_action)
+        self._menu.addAction(self._stop_action)
 
-        menu.addSeparator()
+        self._menu.addSeparator()
 
-        self._settings_action = QAction("설정", self)
-        menu.addAction(self._settings_action)
+        self._settings_action = QAction(t("settings"), self)
+        self._menu.addAction(self._settings_action)
 
-        menu.addSeparator()
+        self._menu.addSeparator()
 
-        self._quit_action = QAction("종료", self)
-        menu.addAction(self._quit_action)
+        self._quit_action = QAction(t("quit"), self)
+        self._menu.addAction(self._quit_action)
 
-        self.setContextMenu(menu)
+        self.setContextMenu(self._menu)
+
+    def _update_texts(self) -> None:
+        """언어 변경 시 텍스트 업데이트"""
+        self.setToolTip(t("app_title"))
+        self._show_action.setText(t("open"))
+        self._start_action.setText(t("start"))
+        self._stop_action.setText(t("stop"))
+        self._settings_action.setText(t("settings"))
+        self._quit_action.setText(t("quit"))
 
     def _connect_signals(self) -> None:
         """시그널 연결"""
@@ -107,6 +120,8 @@ class TrayIcon(QSystemTrayIcon):
 
     def _on_quit(self) -> None:
         """종료"""
+        # 콜백 제거
+        remove_language_change_callback(self._update_texts)
         # 리소스 정리 후 종료
         self._main_window.cleanup()
         QApplication.quit()
