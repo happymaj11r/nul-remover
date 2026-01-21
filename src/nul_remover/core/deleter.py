@@ -29,9 +29,10 @@ class NulDeleter:
         if path.is_symlink():
             return DeleteResult(path=path, success=False, error="심볼릭 링크 삭제 불가")
 
-        # 파일인지 확인 (디렉토리 삭제 방지)
-        if not path.is_file():
-            return DeleteResult(path=path, success=False, error="파일이 아님")
+        # 디렉토리인지 확인 (디렉토리 삭제 방지)
+        # Windows NUL은 예약 장치라 is_file()이 False 반환하므로 is_dir()로 체크
+        if path.is_dir():
+            return DeleteResult(path=path, success=False, error="디렉토리는 삭제 불가")
 
         try:
             path.unlink()
