@@ -62,10 +62,8 @@ class NulScanner:
 
     def scan_all(self) -> list[Path]:
         """모든 감시 폴더 스캔"""
-        all_nul_files = []
-
-        for folder in self.watch_folders:
-            nul_files = self.scan_folder(folder)
-            all_nul_files.extend(nul_files)
-
-        return all_nul_files
+        return [
+            nul_file
+            for folder in self.watch_folders
+            for nul_file in self.scan_folder(folder)
+        ]

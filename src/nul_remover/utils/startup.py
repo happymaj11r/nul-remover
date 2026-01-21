@@ -84,7 +84,4 @@ def unregister() -> bool:
 
 def set_auto_start(enabled: bool) -> bool:
     """자동 시작 설정"""
-    if enabled:
-        return register()
-    else:
-        return unregister()
+    return register() if enabled else unregister()

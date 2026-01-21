@@ -1,9 +1,10 @@
 """설정 관리 모듈"""
 
+from __future__ import annotations
+
 import json
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Optional
 
 
 def _default_log_path() -> str:
@@ -48,11 +49,11 @@ class Config:
 class ConfigManager:
     """설정 파일 관리"""
 
-    def __init__(self, config_path: Optional[Path] = None):
+    def __init__(self, config_path: Path | None = None):
         if config_path is None:
             config_path = Path.home() / ".nul_remover" / "config.json"
         self.config_path = config_path
-        self._config: Optional[Config] = None
+        self._config: Config | None = None
 
     @property
     def config(self) -> Config:
@@ -72,7 +73,7 @@ class ConfigManager:
                 return Config()
         return Config()
 
-    def save(self, config: Optional[Config] = None) -> None:
+    def save(self, config: Config | None = None) -> None:
         """설정 파일 저장"""
         if config is not None:
             self._config = config

@@ -1,6 +1,6 @@
 [project]
 name = "nul-remover"
-version = "0.1.0"
+version = "1.0.1"
 description = "Windows NUL 파일 자동 탐지 및 삭제 유틸리티"
 requires-python = ">=3.11"
 dependencies = [

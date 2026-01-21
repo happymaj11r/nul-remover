@@ -182,14 +182,18 @@ class SettingsDialog(QDialog):
         if path:
             self._log_path_edit.setText(path)
 
+    def _get_list_items(self, list_widget: QListWidget) -> list[str]:
+        """QListWidget에서 모든 아이템 텍스트 추출"""
+        return [
+            item.text()
+            for i in range(list_widget.count())
+            if (item := list_widget.item(i)) is not None
+        ]
+
     def _save_and_close(self) -> None:
         """설정 저장 및 닫기"""
-        watch_folders = [
-            self._watch_list.item(i).text() for i in range(self._watch_list.count())
-        ]
-        exclude_folders = [
-            self._exclude_list.item(i).text() for i in range(self._exclude_list.count())
-        ]
+        watch_folders = self._get_list_items(self._watch_list)
+        exclude_folders = self._get_list_items(self._exclude_list)
 
         # 로그 경로 검증: 빈 문자열이면 기본값 사용
         log_path = self._log_path_edit.text().strip()

@@ -132,15 +132,18 @@ class ScanScheduler(QObject):
     def _on_worker_finished(self) -> None:
         """워커 종료 핸들러"""
         if self._worker:
-            # 시그널 연결 해제 (중복 호출 방지)
-            # 이미 연결 해제된 경우 TypeError 발생 가능하므로 예외 처리
-            try:
-                self._worker.file_deleted.disconnect()
-                self._worker.file_delete_failed.disconnect()
-                self._worker.scan_completed.disconnect()
-                self._worker.finished.disconnect()
-            except TypeError:
-                pass  # 이미 연결 해제됨
+            # 시그널 연결 해제 (중복 호출 방지, 특정 슬롯만 해제)
+            signal_slot_pairs = [
+                (self._worker.file_deleted, self.file_deleted.emit),
+                (self._worker.file_delete_failed, self.file_delete_failed.emit),
+                (self._worker.scan_completed, self._on_scan_completed),
+                (self._worker.finished, self._on_worker_finished),
+            ]
+            for signal, slot in signal_slot_pairs:
+                try:
+                    signal.disconnect(slot)
+                except TypeError:
+                    pass  # 이미 연결 해제됨
             self._worker.deleteLater()
             self._worker = None
         self._scanning = False

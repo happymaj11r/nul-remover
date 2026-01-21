@@ -54,8 +54,4 @@ class NulDeleter:
 
     def delete_files(self, paths: list[Path]) -> list[DeleteResult]:
         """여러 파일 삭제"""
-        results = []
-        for path in paths:
-            result = self.delete_file(path)
-            results.append(result)
-        return results
+        return [self.delete_file(path) for path in paths]

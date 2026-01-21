@@ -44,3 +44,4 @@ config.json
 
 # Claude
 CLAUDE.md
+.claude/
